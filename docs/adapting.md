@@ -1,18 +1,20 @@
-# Adapting kalens to your domain
+# 🧭 Kalens: adapting to your domain
 
-kalens is meant for any business that books time: clinics, practices, studios,
-shops. Its first binding was a veterinary clinic, and the code still reads like
-one: the appointment's subject column is
-literally `pet_id`, and double-booking is scoped to a `clinic_id`. None of
-that is load-bearing — but knowing *which* parts are vocabulary and which are
-actual assumptions is the difference between a rename and a rewrite.
+← [README](../README.md) · [Integration contract](integration-contract.md) · [Migrations](migrations.md)
+
+> kalens is meant for any business that books time: clinics, practices, studios,
+> shops. Its first binding was a veterinary clinic, and the code still reads like
+> one: the appointment's subject column is
+> literally `pet_id`, and double-booking is scoped to a `clinic_id`. None of
+> that is load-bearing — but knowing *which* parts are vocabulary and which are
+> actual assumptions is the difference between a rename and a rewrite.
 
 This page is that map. It is documentation, not a plan of record: no code
 changes described here have been made.
 
 ---
 
-## The four seams
+## 🧩 The four seams
 
 Everything domain-specific in this library reduces to four bindings. Find
 these and you have found all of it.
@@ -29,7 +31,7 @@ page is about telling them apart.
 
 ---
 
-## Tier 1 — pets: the current binding
+## 🐾 Tier 1 — pets: the current binding
 
 This is what ships today, and what the reference host in `tests/_host/`
 implements.
@@ -62,7 +64,7 @@ are pinned by tests here, and both should be revisited before real traffic.
 
 ---
 
-## Tier 2 — humans: health appointments
+## 🩺 Tier 2 — humans: health appointments
 
 ### The rename, which is the easy part
 
@@ -131,7 +133,7 @@ Named plainly, because "it's for health care" is not a property of the code:
 
 ---
 
-## Tier 3 — everyone else: a tailor, a spa
+## ✂️ Tier 3 — everyone else: a tailor, a spa
 
 Two domains that share nothing with a clinic except the shape of a calendar.
 They're worth thinking about because between them they hit both of the seams
@@ -203,31 +205,6 @@ which nothing here models — `end_time` is `start_time + duration`, full stop.
 
 ---
 
-## What to generalise first
+## 📏 What to generalise first
 
-Ranked by how much it unblocks, not by effort:
-
-1. **Make `pet_id` nullable and rename it `subject_id`.** Blocks the entire
-   class of domains where the appointment is for the customer directly. Touches
-   one migration, three model classes, one permission check and
-   `populate_appointment`. Everything else on this list is optional; this one
-   isn't.
-2. **Parameterise the overlap scoping key.** Currently silently wrong for any
-   tenant with more than one practitioner or room — which includes most
-   two-vet clinics, not just spas. `assigned_staff_user_id` (see the health
-   tier) is the natural key.
-3. **Give completion its own trigger.** Decouple it from evaluations so an
-   appointment can complete because its `end_time` passed, not because someone
-   left a review.
-4. **Emit lifecycle events.** One hook on create/confirm/cancel/complete would
-   cover notifications, audit logging and telehealth-room provisioning at once
-   — three separate gaps with one shape.
-5. **Wire availability into the overlap check.** Weekly hours and booking
-   conflicts are still two unrelated systems: you can confirm an appointment
-   for 3am on a Sunday and nothing objects. This is the least urgent because
-   nothing today depends on it, and the most interesting because it's the
-   feature everyone assumes already exists.
-
-Items 1 and 2 are the ones that make kalens a general scheduling engine rather
-than a clinic scheduler with a generic name — worth being clear-eyed about
-until they land.
+Which of these seams gets generalised first, and why, is a plan rather than a description, so it lives on the [kalens roadmap](https://github.com/mayaberries/board/blob/main/PROJECTS/KALENS/ROADMAP.md) on the board. Each generalisation is a breaking change to the contract or the schema and gets its own ticket.

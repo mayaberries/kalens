@@ -1,12 +1,14 @@
-# Migrations
+# 🗄️ Kalens: migrations
 
-`kalens` ships its own Alembic chain and keeps it in its own version
-table, **`kalens_alembic_version`**. Your application's history stays in
-`alembic_version` and the two never see each other: you upgrade them
-separately, and a revision in one can never be mistaken for a revision in the
-other.
+← [README](../README.md) · [Integration contract](integration-contract.md) · [Adapting](adapting.md)
 
-## Wiring it up
+> `kalens` ships its own Alembic chain and keeps it in its own version
+> table, **`kalens_alembic_version`**. Your application's history stays in
+> `alembic_version` and the two never see each other: you upgrade them
+> separately, and a revision in one can never be mistaken for a revision in the
+> other.
+
+## 🔌 Wiring it up
 
 Add a second section to your `alembic.ini`:
 
@@ -36,7 +38,7 @@ alembic -n kalens current
 alembic -n kalens downgrade base
 ```
 
-## Greenfield
+## 🌱 Greenfield
 
 Order matters, because the foreign keys are real:
 
@@ -63,7 +65,7 @@ If your evaluations revision sits in the middle of a long chain, splitting the
 host upgrade at that point is a one-time cost of adopting the library. The
 alternative — `depends_on` across two chains — Alembic does not support.
 
-## Adopting a database that already has these tables
+## 📥 Adopting a database that already has these tables
 
 For a host whose own migrations already created `appointments` and
 `clinic_availability`, with live data in them. **Do not run `upgrade`** — it would try to
@@ -83,7 +85,7 @@ migrated with `alembic -n kalens upgrade head` is the reliable way. Then stop
 your own chain from re-creating these tables. `ix_services_clinic_id` stays
 yours either way — it's on your table.
 
-## What the library's revision creates
+## 🧩 What the library's revision creates
 
 **`appointments`**
 
@@ -122,7 +124,7 @@ unique constraint (`uq_clinic_availability_clinic_id`, which the repository's
 tables very likely already use a function by that name with that body; the
 replace is a no-op there, and creates it for a host that has none.
 
-## Downgrade
+## ↩️ Downgrade
 
 ```bash
 alembic -n kalens downgrade base
