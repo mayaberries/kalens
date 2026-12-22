@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 `kalens` is a standalone scheduling engine for FastAPI applications: appointments, weekly availability, and the public booking surface. It's a library, not an app, and it must not depend on or name any particular host application. The README's Scope section says what is in and out. It owns two tables (`appointments` and `clinic_availability`). Everything else (users, services, clinics/tenants, and the booking's *subject*, today a pet) belongs to the host. The host supplies those through `AppointmentsIntegration`. It ships as a pip package pinned to a git tag (`@v0.1.0`), not via PyPI.
 
-Its first binding was a veterinary clinic, so the code still says `pet_id`, `clinic_id` and `get_pet_by_id`. Don't generalise names or behaviour in passing. `docs/adapting.md` lists the planned generalisations and their order, and none of them have been made yet. Each one is a breaking change to the contract or schema and gets its own change.
+Its first binding was a veterinary clinic, so the code still says `pet_id`, `clinic_id` and `get_pet_by_id`. Don't generalise names or behaviour in passing. `docs/adapting.md` explains the seams; the planned generalisations and their order are on the board (`PROJECTS/KALENS/ROADMAP.md` in `../board`), and none of them have been made yet. Each one is a breaking change to the contract or schema and gets its own change.
 
 ## Commands
 
@@ -16,6 +16,7 @@ make db-up            # Postgres 13 in its own container on port 5433
 make test             # pytest -v against the reference host
 make lint             # compileall syntax check; there is no ruff/mypy
 make verify           # lint + test
+./verify.sh [ID …]    # definition of done: lint + only those test IDs (fails if an ID is in no test); no IDs = make verify
 make db-down          # stop and drop the volume
 
 .venv/bin/pytest tests/appointments/test_cancel.py::test_name -v   # single test
@@ -65,6 +66,10 @@ These are pinned by tests and intentional (see `docs/adapting.md`):
 ## Conventions
 
 Module and function docstrings explain *why*, often under capitalised headings (`WHY THESE ARE BUILT BY A FACTORY`), and they matter for understanding the code. Keep them when refactoring and match their style. Changing a Settings default changes behaviour for every host that doesn't pass one, so treat it as a breaking change.
+
+## Tasks and docs
+
+Tasks live on the `KALENS` board in `../board`, never in this repo or in GitHub issues (turned off). How tickets and test IDs work is the workspace's `../docs/WORKFLOW.md`; docs follow `../docs/STYLE.md`.
 
 ## Git identity
 

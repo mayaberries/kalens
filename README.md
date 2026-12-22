@@ -1,10 +1,12 @@
-# kalens
+# 📅 kalens
 
-A scheduling engine for FastAPI applications. Any business that books time —
-a clinic, a practice, a studio, a shop — can mount it instead of building its
-own appointments, opening hours and public booking flow.
+→ [Integration contract](docs/integration-contract.md) · [Migrations](docs/migrations.md) · [Adapting](docs/adapting.md)
 
-## Scope
+> A scheduling engine for FastAPI applications. Any business that books time —
+> a clinic, a practice, a studio, a shop — can mount it instead of building its
+> own appointments, opening hours and public booking flow.
+
+## 🧩 Scope
 
 kalens owns **two tables** — `appointments` and `clinic_availability` — and three
 API surfaces:
@@ -25,15 +27,15 @@ services, the subjects being booked, and payments. Those are the host's.
 **Not in scope yet**, and worth knowing before you adopt it: notifications or
 lifecycle events, an audit log, turning weekly hours plus bookings into open
 slots, and double-booking per practitioner or room rather than per tenant.
-[docs/adapting.md](docs/adapting.md) ranks them.
+[docs/adapting.md](docs/adapting.md) explains them, and the [roadmap](https://github.com/mayaberries/board/blob/main/PROJECTS/KALENS/ROADMAP.md) on the board ranks them.
 
-## Install
+## 🚀 Install
 
 ```bash
 pip install "kalens @ git+ssh://git@github.com/mayaberries/kalens.git@v0.1.0-alpha.3"
 ```
 
-## Wire it up
+## 🔌 Wire it up
 
 ```python
 from kalens import AppointmentsIntegration, Settings, configure
@@ -84,7 +86,7 @@ That is what makes the emitted OpenAPI schema name your real types instead of
 `Any`. Full contract in
 [docs/integration-contract.md](docs/integration-contract.md).
 
-## Migrate
+## 🗄️ Migrate
 
 The library keeps its own Alembic chain in its own version table
 (`kalens_alembic_version`), so it upgrades independently of the host's.
@@ -97,7 +99,7 @@ alembic -n kalens stamp head      # adopting a database that already has these t
 Host tables must exist first — the foreign keys are the enforcement. See
 [docs/migrations.md](docs/migrations.md).
 
-## Make it yours
+## 🧭 Make it yours
 
 kalens was first bound to a veterinary clinic, and the code is still shaped
 like one: the appointment's subject column is literally `pet_id`, and
@@ -106,7 +108,7 @@ double-booking is scoped to a clinic. Nothing about that is load-bearing, and
 today, what changes for health appointments, and what a tailor or a spa would
 have to change on top of that.
 
-## Develop
+## 🛠️ Develop
 
 ```bash
 git clone git@github.com:mayaberries/kalens.git

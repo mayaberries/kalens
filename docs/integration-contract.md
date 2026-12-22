@@ -1,7 +1,9 @@
-# The integration contract
+# 🔌 Kalens: integration contract
 
-Everything `kalens` needs from its host, in one place. If you are wiring
-the library into an application, this is the checklist.
+← [README](../README.md) · [Migrations](migrations.md) · [Adapting](adapting.md)
+
+> Everything `kalens` needs from its host, in one place. If you are wiring
+> the library into an application, this is the checklist.
 
 The contract is wide — sixteen fields — and that width is honest rather than
 accidental. Scheduling reads four things it doesn't own (a user, a service, a
@@ -14,7 +16,7 @@ about 400 lines. Read it alongside this page.
 
 ---
 
-## Prerequisite tables
+## 🗄️ Prerequisite tables
 
 The library owns `appointments` and `clinic_availability`. Its foreign keys
 point at four tables the host must have created first:
@@ -39,7 +41,7 @@ Ordering and adoption: [migrations.md](migrations.md).
 
 ---
 
-## `AppointmentsIntegration`
+## 🧩 `AppointmentsIntegration`
 
 ### Repositories
 
@@ -126,7 +128,7 @@ Optional. Defaults suit a single small deployment.
 
 ---
 
-## What the host keeps
+## 🏠 What the host keeps
 
 `configure()` does not connect to a database, authenticate anyone, or mount
 itself. The host still owns:
@@ -153,7 +155,7 @@ And the host does one thing in its app setup:
 
 ---
 
-## If your host has evaluations
+## ⭐ If your host has evaluations
 
 Evaluations are not part of this library, but they sit naturally on top of
 appointments, so a host that has them needs five things exported
@@ -177,7 +179,7 @@ Two consequences worth knowing:
    calling `appointments_repo.mark_as_completed` is the only thing that moves
    an appointment to `completed`. The library preserves `mark_as_completed`
    but never calls it. A confirmed appointment nobody rates stays `confirmed`
-   forever — a known gap, tracked in [adapting.md](adapting.md).
+   forever — a known gap, explained in [adapting.md](adapting.md).
 2. **Your evaluations table has a foreign key into a library-owned table**
    (`appointment_id → appointments.id`), which is what makes migration
    ordering three-phase. See [migrations.md](migrations.md).
