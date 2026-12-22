@@ -46,3 +46,9 @@ packages = ["src/kalens"]
 [tool.pytest.ini_options]
 asyncio_mode = "strict"
 testpaths = ["tests"]
+# --strict-markers: a marker not listed below is an error, so a typo can't
+# silently skip a test.
+addopts = "--strict-markers --strict-config"
+markers = [
+    "test_id(*ids): the story test case IDs (XXX-NNN) this test proves; run one with `make test ID=PLT-002` (tests/_plugins/test_ids.py)",
+]

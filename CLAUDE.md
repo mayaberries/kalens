@@ -13,10 +13,10 @@ Its first binding was a veterinary clinic, so the code still says `pet_id`, `cli
 ```sh
 make install          # .venv + editable install with [test] extras (Python >= 3.13)
 make db-up            # Postgres 13 in its own container on port 5433
-make test             # pytest -v against the reference host
+make test             # pytest -v against the reference host; ID=PLT-001 (or "PLT-001 PLT-002") runs only those cases
 make lint             # compileall syntax check; there is no ruff/mypy
 make verify           # lint + test
-./verify.sh [ID …]    # definition of done: lint + only those test IDs (fails if an ID is in no test); no IDs = make verify
+./verify.sh [ID …]    # definition of done: lint + only those test IDs (fails before running anything if an ID is on no test); no IDs = make verify
 make db-down          # stop and drop the volume
 
 .venv/bin/pytest tests/appointments/test_cancel.py::test_name -v   # single test

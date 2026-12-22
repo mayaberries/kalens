@@ -115,7 +115,7 @@ git clone git@github.com:mayaberries/kalens.git
 cd kalens
 make install       # .venv with the package editable, plus test extras (Python >= 3.13)
 make db-up         # Postgres in its own container, kalens-db, on port 5433
-make test          # the suite
+make test          # the suite; ID=PLT-001 runs only that test case
 make verify        # syntax check + suite
 ```
 
