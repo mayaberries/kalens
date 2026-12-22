@@ -30,8 +30,8 @@ db-down: ## stop postgres and drop its volume
 db-logs: ## tail postgres logs
 	docker compose logs -f db
 
-test: ## run the suite against the reference host
-	$(VENV)/bin/pytest -v
+test: ## run the suite against the reference host; ID=PLT-002 (or "PLT-002 PLT-003") runs only those cases
+	$(VENV)/bin/pytest -v $(foreach id,$(ID),--test-id $(id))
 
 verify: lint test ## everything: syntax check + suite
 

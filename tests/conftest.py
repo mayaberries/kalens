@@ -28,7 +28,13 @@ import kalens
 from tests._host.app import build_app
 from tests._host.schema import HOST_TABLES_DDL
 
-pytest_plugins = ["tests._fixtures.entities"]
+pytest_plugins = [
+    "tests._fixtures.entities",
+    # `@pytest.mark.test_id("PLT-001")` and `--test-id` (`make test ID=PLT-001`).
+    "tests._plugins.test_ids",
+    # Runs throwaway test files in a temp directory (tests/test_test_ids.py).
+    "pytester",
+]
 
 BASE_URL = os.environ.get(
     "KALENS_DATABASE_URL", "postgresql://postgres:postgres@localhost:5433/postgres"
