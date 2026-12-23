@@ -51,4 +51,5 @@ testpaths = ["tests"]
 addopts = "--strict-markers --strict-config"
 markers = [
     "test_id(*ids): the story test case IDs (XXX-NNN) this test proves; run one with `make test ID=PLT-002` (tests/_plugins/test_ids.py)",
+    "commits: commits for real through `committing_db` instead of rolling back; for races (tests/_fixtures/database.py)",
 ]

@@ -137,3 +137,7 @@ The suite runs against a **reference host** in `tests/_host/`, a minimal
 FastAPI app that implements the contract with throwaway `users` / `services` /
 `pet_profiles` / `clinics` tables. That app existing at all is the proof the
 library stands on its own.
+
+Each test is rolled back. The few that need real concurrency commit instead
+(`.venv/bin/pytest -m commits`) and clean up after themselves. CI runs
+`make verify` on every pull request.

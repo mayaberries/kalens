@@ -52,7 +52,9 @@ The library has its own Alembic chain in `src/kalens/migrations/` with its own v
 
 ### Tests
 
-`tests/conftest.py` mirrors the two-phase order a real host follows: host DDL first (`tests/_host/schema.py`), then the library's Alembic `upgrade head`. `configure()` runs again for every test. To test different `Settings`, override the `appts_settings` fixture (see `test_rate_limiting.py`); don't build a second app. The schema is created once per session and not rolled back per test, so tests that book against the same provider use `unique_future_time()` to avoid overlaps.
+`tests/conftest.py` mirrors the two-phase order a real host follows: host DDL first (`tests/_host/schema.py`), then the library's Alembic `upgrade head`. `configure()` runs again for every test. To test different `Settings`, override the `appts_settings` fixture (see `test_rate_limiting.py`); don't build a second app. The schema is created once per session, and each test is rolled back: the reference host opens its `Database` with `force_rollback=True`, so every query in a test shares one connection and one transaction. Times are explicit (`tomorrow()` in `tests/_helpers.py`, or spaced out by the test).
+
+That single connection means `asyncio.gather` can't race. A test of a race uses `committing_db` (`tests/_fixtures/database.py`), which has its own pool, commits for real and truncates every table afterwards, and is marked `@pytest.mark.commits` (`pytest -m commits` or `-m "not commits"`). CI (`.github/workflows/tests.yml`) runs `make verify` on every pull request.
 
 ## Behaviour that looks like a bug but isn't
 

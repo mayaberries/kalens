@@ -4,8 +4,8 @@ from fastapi import FastAPI
 from httpx import AsyncClient
 
 from tests._fixtures.entities import auth
+from tests._helpers import tomorrow
 from tests._host.models import PetProfileCreate
-from tests.conftest import unique_future_time
 
 pytestmark = pytest.mark.asyncio
 
@@ -13,7 +13,7 @@ pytestmark = pytest.mark.asyncio
 def payload(pet_id: str, start_time=None) -> dict:
     return {
         "pet_id": pet_id,
-        "start_time": (start_time or unique_future_time()).isoformat(),
+        "start_time": (start_time or tomorrow()).isoformat(),
     }
 
 
@@ -145,7 +145,7 @@ class TestCreateAppointment:
         same slot and confirming one resolves it. Pinned here so a refactor
         can't quietly 'fix' it."""
         url = app.url_path_for("appointments:create-appointment", service_id=service_a.id)
-        slot = unique_future_time()
+        slot = tomorrow()
         first = await client.post(url, json=payload(client_one_pet.id, slot), headers=auth(client_one))
         second = await client.post(url, json=payload(client_two_pet.id, slot), headers=auth(client_two))
         assert first.status_code == 201
@@ -156,7 +156,7 @@ class TestCreateAppointment:
         client_one, client_one_pet, client_two, client_two_pet
     ) -> None:
         url = app.url_path_for("appointments:create-appointment", service_id=service_a.id)
-        slot = unique_future_time()
+        slot = tomorrow()
 
         first = await client.post(url, json=payload(client_one_pet.id, slot), headers=auth(client_one))
         confirmed = await client.put(
