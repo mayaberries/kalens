@@ -1,11 +1,18 @@
 """Small helpers shared by the appointment tests."""
+from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 from fastapi import FastAPI
 from httpx import AsyncClient
 
 from tests._fixtures.entities import auth
-from tests.conftest import unique_future_time
+
+
+def tomorrow() -> datetime:
+    """The start time a test gets when it doesn't care which. Only a
+    *confirmed* appointment blocks a slot, so a test that confirms more than
+    one for the same provider has to space them out itself."""
+    return datetime.now(timezone.utc) + timedelta(days=1)
 
 
 async def request_appointment(
@@ -22,7 +29,7 @@ async def request_appointment(
         app.url_path_for("appointments:create-appointment", service_id=service.id),
         json={
             "pet_id": pet.id,
-            "start_time": (start_time or unique_future_time()).isoformat(),
+            "start_time": (start_time or tomorrow()).isoformat(),
         },
         headers=auth(booker),
     )

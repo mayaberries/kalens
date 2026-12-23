@@ -5,13 +5,20 @@ it instead.
 The table in `check_appointment_cancel_permissions` is the specification; this
 file is that table, executed.
 """
+from datetime import timedelta
+
 import pytest
 from fastapi import FastAPI
 from httpx import AsyncClient
 
 from tests._fixtures.entities import auth
-from tests._helpers import appointment_row, cancel_url, confirm_appointment, request_appointment
-from tests.conftest import unique_future_time
+from tests._helpers import (
+    appointment_row,
+    cancel_url,
+    confirm_appointment,
+    request_appointment,
+    tomorrow,
+)
 
 pytestmark = pytest.mark.asyncio
 
@@ -140,7 +147,7 @@ class TestCancelAppointment:
     ) -> None:
         """Overlap only counts *confirmed* rows, so cancelling really does
         release the time rather than leaving it blocked."""
-        slot = unique_future_time()
+        slot = tomorrow()
         created = await request_appointment(
             app, client, service=service_a, booker=client_one, pet=client_one_pet, start_time=slot
         )
@@ -168,8 +175,10 @@ class TestCancelAppointment:
         mine = await request_appointment(
             app, client, service=service_a, booker=client_one, pet=client_one_pet
         )
+        # An hour later: two confirmed appointments can't share a slot.
         their_confirmed = await request_appointment(
-            app, client, service=service_a, booker=client_two, pet=client_two_pet
+            app, client, service=service_a, booker=client_two, pet=client_two_pet,
+            start_time=tomorrow() + timedelta(hours=1),
         )
         their_requested = await request_appointment(
             app, client, service=service_a, booker=client_two, pet=client_two_pet

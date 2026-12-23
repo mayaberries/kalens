@@ -9,9 +9,7 @@ foreign key, which is the point of doing it in this order rather than creating
 everything in one script.
 """
 import os
-from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from random import randint
 from typing import AsyncIterator, Optional, Tuple
 
 import pytest
@@ -29,6 +27,7 @@ from tests._host.app import build_app
 from tests._host.schema import HOST_TABLES_DDL
 
 pytest_plugins = [
+    "tests._fixtures.database",
     "tests._fixtures.entities",
     # `@pytest.mark.test_id("PLT-001")` and `--test-id` (`make test ID=PLT-001`).
     "tests._plugins.test_ids",
@@ -126,14 +125,3 @@ async def client(initialized_app: FastAPI) -> AsyncIterator[AsyncClient]:
         headers={"Content-Type": "application/json"},
     ) as c:
         yield c
-
-
-def unique_future_time() -> datetime:
-    """A start_time far enough out, and randomly enough placed, that two tests
-    booking against the same provider don't collide.
-
-    This suite recreates the schema per session rather than per test, so
-    appointment fixtures in one test can conflict with another's. Per-test
-    transaction rollback is the real fix.
-    """
-    return datetime.now(timezone.utc) + timedelta(days=randint(2, 4000), minutes=randint(0, 59))

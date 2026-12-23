@@ -10,8 +10,7 @@ from fastapi import FastAPI
 from httpx import AsyncClient
 
 from tests._fixtures.entities import auth
-from tests._helpers import confirm_appointment, request_appointment
-from tests.conftest import unique_future_time
+from tests._helpers import confirm_appointment, request_appointment, tomorrow
 
 pytestmark = pytest.mark.asyncio
 
@@ -27,7 +26,7 @@ def booking(service_id: str, *, email="guest@example.com", pet=None, start_time=
         "phone_number": "555-0100",
         "service_id": service_id,
         "pet": pet if pet is not None else {"new_pet": {"name": "Blacky", "species": "cat"}},
-        "start_time": (start_time or unique_future_time()).isoformat(),
+        "start_time": (start_time or tomorrow()).isoformat(),
     }
 
 
@@ -129,7 +128,7 @@ class TestPublicBooking:
     ) -> None:
         """409 here, where the authenticated route returns 400 for the same
         condition. Both are preserved as-is."""
-        slot = unique_future_time()
+        slot = tomorrow()
         created = await request_appointment(
             app, client, service=service_a, booker=client_one, pet=client_one_pet, start_time=slot
         )

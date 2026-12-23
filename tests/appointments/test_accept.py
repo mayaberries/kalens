@@ -4,8 +4,7 @@ from fastapi import FastAPI
 from httpx import AsyncClient
 
 from tests._fixtures.entities import auth
-from tests._helpers import confirm_appointment, request_appointment
-from tests.conftest import unique_future_time
+from tests._helpers import confirm_appointment, request_appointment, tomorrow
 
 pytestmark = pytest.mark.asyncio
 
@@ -90,7 +89,7 @@ class TestConfirmAppointment:
         """Both may request the same slot; only one may be confirmed. The
         exclude_id in the overlap query is what stops an appointment from
         conflicting with itself."""
-        slot = unique_future_time()
+        slot = tomorrow()
         first = await request_appointment(
             app, client, service=service_a, booker=client_one, pet=client_one_pet, start_time=slot
         )
@@ -114,7 +113,7 @@ class TestConfirmAppointment:
     ) -> None:
         """Deliberate: the loser stays `requested` for manual review rather
         than being declined automatically."""
-        slot = unique_future_time()
+        slot = tomorrow()
         first = await request_appointment(
             app, client, service=service_a, booker=client_one, pet=client_one_pet, start_time=slot
         )

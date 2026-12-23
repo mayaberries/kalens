@@ -79,8 +79,9 @@ def build_app(database_url: str, settings: Settings | None = None) -> tuple[Fast
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         # The host owns the connection; the library only reads it back off
-        # app.state.
-        database = Database(database_url, min_size=2, max_size=10)
+        # app.state. `force_rollback` is what isolates the tests: every query
+        # runs in one transaction, undone when the lifespan ends.
+        database = Database(database_url, min_size=2, max_size=10, force_rollback=True)
         await database.connect()
         app.state._db = database
         yield
