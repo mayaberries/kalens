@@ -1,5 +1,5 @@
-# The suite on each pull request, as the check that gates merging, and on each
-# push to main (i.e. every merge), so main itself is always verified.
+# The full check on each pull request, as the check that gates merging, and on
+# each push to main (i.e. every merge), so main itself is always verified.
 name: Tests
 
 on:
@@ -19,19 +19,6 @@ jobs:
   suite:
     name: Lint and tests (pytest)
     runs-on: ubuntu-latest
-    services:
-      # Same image, credentials and port as docker-compose.yml, so the
-      # Makefile's KALENS_DATABASE_URL default works unchanged.
-      postgres:
-        image: postgres:13-alpine
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: postgres
-        ports: ["5433:5432"]
-        options: >-
-          --health-cmd "pg_isready -U postgres"
-          --health-interval 2s --health-timeout 5s --health-retries 15
     steps:
       - uses: actions/checkout@v4
 
@@ -42,4 +29,8 @@ jobs:
           cache-dependency-path: pyproject.toml
 
       - run: make install
-      - run: make verify
+
+      # verify.sh starts PostgreSQL from docker-compose.yml, so there's no
+      # service container here: it would hold port 5433, and the test that
+      # runs verify.sh itself (PLT-004) couldn't start the real one.
+      - run: ./verify.sh

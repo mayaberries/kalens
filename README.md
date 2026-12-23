@@ -140,4 +140,4 @@ library stands on its own.
 
 Each test is rolled back. The few that need real concurrency commit instead
 (`.venv/bin/pytest -m commits`) and clean up after themselves. CI runs
-`make verify` on every pull request.
+`./verify.sh` on every pull request.
